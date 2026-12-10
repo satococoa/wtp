@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"github.com/satococoa/wtp/v2/internal/testutil"
 )
 
 func TestGetMainWorktreePath(t *testing.T) {
@@ -159,16 +161,6 @@ func setupSubmoduleRepo(t *testing.T) string {
 	return filepath.Join(parentDir, "sub")
 }
 
-func assertSamePath(t *testing.T, expected, actual string) {
-	t.Helper()
-
-	expectedPath, err := filepath.EvalSymlinks(expected)
-	assert.NoError(t, err)
-	actualPath, err := filepath.EvalSymlinks(actual)
-	assert.NoError(t, err)
-	assert.Equal(t, expectedPath, actualPath)
-}
-
 func TestGetMainWorktreePath_Submodule(t *testing.T) {
 	submoduleDir := setupSubmoduleRepo(t)
 
@@ -177,7 +169,7 @@ func TestGetMainWorktreePath_Submodule(t *testing.T) {
 
 	mainPath, err := repo.GetMainWorktreePath()
 	assert.NoError(t, err)
-	assertSamePath(t, submoduleDir, mainPath)
+	testutil.AssertSamePath(t, submoduleDir, mainPath)
 }
 
 func TestGetWorktrees_SubmoduleLinkedWorktree(t *testing.T) {
@@ -192,11 +184,11 @@ func TestGetWorktrees_SubmoduleLinkedWorktree(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, worktrees, 2)
 	assert.True(t, worktrees[0].IsMain)
-	assertSamePath(t, submoduleDir, worktrees[0].Path)
+	testutil.AssertSamePath(t, submoduleDir, worktrees[0].Path)
 
 	mainPath, err := repo.GetMainWorktreePath()
 	assert.NoError(t, err)
-	assertSamePath(t, submoduleDir, mainPath)
+	testutil.AssertSamePath(t, submoduleDir, mainPath)
 }
 
 func TestResolveMainWorktreePath_BareRepositoryUnchanged(t *testing.T) {
@@ -217,7 +209,8 @@ func TestResolveMainWorktreePath_IgnoresInheritedGitEnv(t *testing.T) {
 	otherRepoDir := setupTestRepo(t)
 	t.Setenv("GIT_DIR", filepath.Join(otherRepoDir, ".git"))
 	t.Setenv("GIT_WORK_TREE", otherRepoDir)
+	t.Setenv("GIT_COMMON_DIR", filepath.Join(otherRepoDir, ".git"))
 
 	gitDir := filepath.Join(filepath.Dir(submoduleDir), ".git", "modules", "sub")
-	assertSamePath(t, submoduleDir, ResolveMainWorktreePath(gitDir))
+	testutil.AssertSamePath(t, submoduleDir, ResolveMainWorktreePath(gitDir))
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/satococoa/wtp/v2/internal/errors"
@@ -90,14 +91,11 @@ func ResolveMainWorktreePath(path string) string {
 
 	cmd := exec.Command("git", "rev-parse", "--show-toplevel")
 	cmd.Dir = path
-	// An inherited GIT_DIR or GIT_WORK_TREE would make git ignore cmd.Dir
-	env := os.Environ()
-	cmd.Env = make([]string, 0, len(env))
-	for _, e := range env {
-		if !strings.HasPrefix(e, "GIT_DIR=") && !strings.HasPrefix(e, "GIT_WORK_TREE=") {
-			cmd.Env = append(cmd.Env, e)
-		}
-	}
+	// These override cmd.Dir. Keep other GIT_ variables: GIT_CONFIG_* can set safe.directory.
+	cmd.Env = slices.DeleteFunc(os.Environ(), func(entry string) bool {
+		name, _, _ := strings.Cut(entry, "=")
+		return name == "GIT_DIR" || name == "GIT_WORK_TREE" || name == "GIT_COMMON_DIR"
+	})
 	output, err := cmd.Output()
 	if err != nil {
 		return path

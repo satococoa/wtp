@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/satococoa/wtp/v2/internal/testutil"
 	"github.com/satococoa/wtp/v2/test/e2e/framework"
 )
 
@@ -39,7 +40,7 @@ func TestShellIntegration(t *testing.T) {
 
 		output, err := submodule.RunWTP("cd", "@")
 		framework.AssertNoError(t, err)
-		framework.AssertSamePath(t, submodule.Path(), strings.TrimSpace(output))
+		testutil.AssertSamePath(t, submodule.Path(), strings.TrimSpace(output))
 
 		output, err = submodule.RunWTP("cd", "feature/sub")
 		framework.AssertNoError(t, err)
@@ -47,7 +48,7 @@ func TestShellIntegration(t *testing.T) {
 
 		output, err = linked.RunWTP("cd", "@")
 		framework.AssertNoError(t, err)
-		framework.AssertSamePath(t, submodule.Path(), strings.TrimSpace(output))
+		testutil.AssertSamePath(t, submodule.Path(), strings.TrimSpace(output))
 	})
 
 	t.Run("CDCommandOutputsPath", func(t *testing.T) {
