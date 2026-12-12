@@ -1,19 +1,8 @@
-# AGENTS
+# wtp
 
-`wtp` is a Go CLI that simplifies `git worktree` workflows for creating, listing, moving, and removing worktrees.
+Use the Go version in `go.mod` and the tasks in [Taskfile.yml](Taskfile.yml).
 
-## Essentials
-- Toolchain: Go 1.24
-- Package manager: Go modules (`go`)
-- Project task runner: `go tool task`
-- Non-standard project commands:
-  - `go tool task build`
-  - `go tool task test`
-  - `go tool task lint`
-  - `go tool task fmt`
-  - `go tool task test-e2e`
-  - `go tool task dev`
+- For Go changes, run `go tool task fmt`, `go tool task lint`, and `go tool task test`. Formatting runs across the module, so check the diff for unrelated edits.
+- Cover logic changes with unit tests. For changes to Git worktree behavior, add or update a scenario in `test/e2e/` and run `go tool task test-e2e` to exercise the freshly built CLI.
 
-## Docs
-- [Dev commands](docs/agents/dev-commands.md)
-- [Code and tests](docs/agents/code-and-tests.md)
+See [development commands](docs/agents/dev-commands.md) and [code and tests](docs/agents/code-and-tests.md).
