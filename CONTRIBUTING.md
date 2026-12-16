@@ -37,16 +37,16 @@ cd wtp
 go mod download
 
 # Build the project
-make build
+go tool task build
 
 # Run tests
-make test
+go tool task test
 
 # Run linting
-make lint
+go tool task lint
 
 # Install locally for testing
-make install
+go tool task install
 ```
 
 ### Development Workflow
@@ -105,14 +105,11 @@ docs: update installation instructions
 #### Running Tests
 
 ```bash
-# Run all tests
-make test
+# Run tests with race detection and write coverage.out
+go tool task test
 
-# Run tests with coverage
-make test-coverage
-
-# Run integration tests
-make test-integration
+# Build the CLI and run its end-to-end tests
+go tool task test-e2e
 
 # Run specific test
 go test ./internal/git -v
@@ -157,8 +154,8 @@ func TestBranchResolution(t *testing.T) {
 #### Before Submitting
 
 - [ ] Tests pass locally
-- [ ] Code is properly formatted (`make fmt`)
-- [ ] Linting passes (`make lint`)
+- [ ] Code is properly formatted (`go tool task fmt`)
+- [ ] Linting passes (`go tool task lint`)
 - [ ] Documentation is updated if needed
 - [ ] CHANGELOG.md is updated for user-facing changes
 
@@ -184,20 +181,16 @@ Include:
 
 ```
 wtp/
-├── cmd/                    # Command implementations
-│   ├── add.go
-│   ├── remove.go
-│   ├── list.go
-│   └── init.go
-├── internal/               # Internal packages
+├── cmd/wtp/               # CLI entry point
+├── internal/              # Internal packages
+│   ├── command/           # Command implementations
 │   ├── git/               # Git operations
 │   ├── config/            # Configuration handling
 │   └── hooks/             # Hook execution
-├── pkg/                   # Public packages (if any)
-├── testdata/              # Test fixtures
+├── test/e2e/              # CLI end-to-end tests
 ├── docs/                  # Documentation
 ├── scripts/               # Build and utility scripts
-└── Makefile              # Build automation
+└── Taskfile.yml           # Development tasks
 ```
 
 ### Architecture Principles
@@ -237,23 +230,17 @@ Releases are handled by maintainers:
 
 ### Recommended Tools
 
-- **Go**: Latest stable version
+- **Go**: Use the version specified in [go.mod](go.mod)
 - **Git**: 2.25+ recommended
-- **Make**: For build automation
-- **golangci-lint**: For linting
+- **golangci-lint**: Provided by the Go module for linting
 - **VS Code** with Go extension (optional but recommended)
 
-### Makefile Targets
+### Development Tasks
+
+List the tasks defined in [Taskfile.yml](Taskfile.yml) with:
 
 ```bash
-make help          # Show available targets
-make build         # Build binary
-make test          # Run tests
-make test-coverage # Run tests with coverage
-make lint          # Run linter
-make fmt           # Format code
-make clean         # Clean build artifacts
-make install       # Install locally
+go tool task --list
 ```
 
 Thank you for contributing to wtp! Your efforts help make Git worktree management better for everyone.
